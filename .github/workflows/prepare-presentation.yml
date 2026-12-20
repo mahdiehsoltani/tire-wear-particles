@@ -44,6 +44,22 @@ jobs:
           echo "Presenter metadata:"
           grep -n "presenters" src/modules/decks/tire-wear-particles/meta.ts
 
+          # Correct one malformed fragment record in the supplied source.
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("src/modules/decks/tire-wear-particles/components/Stage02ContactDetachment.tsx")
+          source = path.read_text()
+          old = '{ id: "m4", source: "-3,-3.5 3.5,-1.5 3,3 -3.5,2",'
+          new = '{ id: "m4", source: "road", shape: "-3,-3.5 3.5,-1.5 3,3 -3.5,2",'
+          if old in source:
+              path.write_text(source.replace(old, new, 1))
+              print("Corrected malformed m4 fragment record.")
+          elif new in source:
+              print("m4 fragment record is already corrected.")
+          else:
+              raise SystemExit("Could not locate expected m4 fragment record.")
+          PY
+
       - name: Install dependencies and build
         run: |
           npm ci
