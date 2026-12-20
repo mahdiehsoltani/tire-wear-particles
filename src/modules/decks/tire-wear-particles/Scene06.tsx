@@ -1,31 +1,34 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import type { SceneComponentProps } from "@/shared/types/presentation";
 import { ClosingFootprintVisual } from "./components/ClosingFootprintVisual";
 
 export function Scene06({ isActive }: SceneComponentProps) {
   const prefersReducedMotion = useReducedMotion();
-  const [hasStarted, setHasStarted] = useState(Boolean(prefersReducedMotion));
+  const previousActive = useRef(false);
+  const [animationCycle, setAnimationCycle] = useState(0);
 
+  // Remount the animated scene on every inactive -> active transition.
+  // This resets Framer Motion's initial states so the closing sequence replays.
   useEffect(() => {
-    if (prefersReducedMotion) {
-      setHasStarted(true);
-      return;
+    if (isActive && !previousActive.current) {
+      setAnimationCycle((cycle) => cycle + 1);
     }
 
-    if (isActive && !hasStarted) {
-      setHasStarted(true);
-    }
-  }, [hasStarted, isActive, prefersReducedMotion]);
+    previousActive.current = isActive;
+  }, [isActive]);
 
   const immediate = Boolean(prefersReducedMotion);
-  const reveal = immediate || hasStarted;
+  const reveal = immediate || isActive;
 
   return (
-    <div className="relative mx-auto flex h-[74dvh] max-h-[600px] min-h-[420px] w-full max-w-6xl flex-col items-center justify-between overflow-hidden rounded-3xl border border-slate-200 bg-white px-6 py-8 shadow-xl sm:px-12 sm:py-10">
-      <ClosingFootprintVisual hasStarted={hasStarted} />
+    <div
+      key={animationCycle}
+      className="relative mx-auto flex h-[74dvh] max-h-[600px] min-h-[420px] w-full max-w-6xl flex-col items-center justify-between overflow-hidden rounded-3xl border border-slate-200 bg-white px-6 py-8 shadow-xl sm:px-12 sm:py-10"
+    >
+      <ClosingFootprintVisual hasStarted={reveal} />
 
       <div
         aria-hidden="true"
