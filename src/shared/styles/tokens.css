@@ -1,0 +1,13 @@
+:root {
+  --color-canvas: #f8fafc;
+  --color-surface: rgba(255, 255, 255, 0.9);
+  --color-accent: #0284c7;
+  --color-accent-muted: rgba(2, 132, 199, 0.12);
+  --color-border: rgba(15, 23, 42, 0.12);
+
+  /* High-Contrast Light Scientific Palette */
+  --color-bio-cyan: #0284c7;
+  --color-bio-emerald: #059669;
+  --color-bio-amber: #d97706;
+  --color-bio-rose: #e11d48;
+}

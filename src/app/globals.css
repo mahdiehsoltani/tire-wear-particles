@@ -1,0 +1,77 @@
+@import "../shared/styles/tokens.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-canvas);
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer utilities {
+  /* Full-screen mandatory vertical scroll-snap container */
+  .presentation-scroll-container {
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE/Edge */
+  }
+
+  .presentation-scroll-container::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Individual slide snap target with zero internal scrolling */
+  .presentation-slide {
+    height: 100vh;
+    height: 100dvh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    overflow: hidden;
+  }
+
+  /* Light Scientific Glassmorphism surface */
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+  }
+
+  /* Organic translucent cellular vesicle (Light mode) */
+  .bio-vesicle {
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle at 30% 30%,
+      rgba(255, 255, 255, 0.9),
+      rgba(2, 132, 199, 0.08) 55%,
+      transparent 82%
+    );
+    box-shadow: inset 0 0 18px rgba(2, 132, 199, 0.14),
+      0 6px 20px rgba(15, 23, 42, 0.05);
+    border: 1px solid rgba(2, 132, 199, 0.18);
+  }
+
+  /* Subtle scientific membrane rim (Light mode) */
+  .bio-membrane-shell {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.94),
+      rgba(241, 245, 249, 0.92)
+    );
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: inset 0 0 0 1px rgba(2, 132, 199, 0.16),
+      0 18px 42px rgba(15, 23, 42, 0.08);
+  }
+}
