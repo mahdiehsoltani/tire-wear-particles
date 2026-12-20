@@ -45,13 +45,13 @@ export function AcademicMetaStrip({
         >
           <Users className="h-4 w-4" />
         </span>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="font-mono text-[11px] uppercase tracking-wider text-slate-500">
             Presented By
           </p>
           <p
             dir="auto"
-            className="truncate text-sm font-semibold text-slate-900 sm:text-base"
+            className="whitespace-normal break-words text-sm font-semibold leading-snug text-slate-900 sm:text-base"
           >
             {presentersText}
           </p>
