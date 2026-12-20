@@ -69,36 +69,56 @@ export function usePresentationState({
     setIsMapOpen(false);
   }, []);
 
-  // Sync currentSceneIndex with manual scrolling via IntersectionObserver
+  // Track the slide occupying the largest part of the viewport.
+  // This also works when a mobile slide is taller than the viewport.
   useEffect(() => {
     const root = containerRef.current;
     if (!root) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
-            const indexAttr = entry.target.getAttribute("data-scene-index");
-            if (indexAttr !== null) {
-              const parsed = Number(indexAttr);
-              if (!Number.isNaN(parsed)) {
-                setCurrentSceneIndex(parsed);
-              }
-            }
-          }
+    const updateCurrentScene = () => {
+      const rootRect = root.getBoundingClientRect();
+      let bestIndex = -1;
+      let bestVisibleHeight = 0;
+
+      slideRefs.current.forEach((slide, index) => {
+        if (!slide) return;
+
+        const rect = slide.getBoundingClientRect();
+        const visibleHeight = Math.max(
+          0,
+          Math.min(rect.bottom, rootRect.bottom) -
+            Math.max(rect.top, rootRect.top)
+        );
+
+        if (visibleHeight > bestVisibleHeight) {
+          bestVisibleHeight = visibleHeight;
+          bestIndex = index;
         }
-      },
-      {
-        root,
-        threshold: [0.6],
+      });
+
+      if (bestIndex >= 0) {
+        setCurrentSceneIndex((previous) =>
+          previous === bestIndex ? previous : bestIndex
+        );
       }
-    );
+    };
+
+    const observer = new IntersectionObserver(updateCurrentScene, {
+      root,
+      threshold: [0, 0.1, 0.25, 0.5, 0.75, 1],
+    });
 
     slideRefs.current.forEach((slide) => {
       if (slide) observer.observe(slide);
     });
 
-    return () => observer.disconnect();
+    root.addEventListener("scroll", updateCurrentScene, { passive: true });
+    updateCurrentScene();
+
+    return () => {
+      observer.disconnect();
+      root.removeEventListener("scroll", updateCurrentScene);
+    };
   }, [totalScenes]);
 
   const progressPercentage =
