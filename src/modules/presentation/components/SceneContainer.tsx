@@ -26,7 +26,7 @@ export const SceneContainer = forwardRef<HTMLElement, SceneContainerProps>(
         id={sceneId}
         data-scene-index={sceneIndex}
         className={cn(
-          "presentation-slide relative flex w-full items-center justify-center bg-canvas px-6 py-14 sm:px-14 lg:px-16",
+          "presentation-slide relative flex w-full items-start justify-center bg-canvas px-4 pt-24 pb-24 sm:px-8 lg:items-center lg:px-16 lg:py-14",
           className
         )}
       >
@@ -43,7 +43,7 @@ export const SceneContainer = forwardRef<HTMLElement, SceneContainerProps>(
           <BioBackdrop />
         )}
 
-        {/* Centered Wider Content Frame (no z-index lock so slide Theater overlays stack cleanly) */}
+        {/* Centered Wider Content Frame */}
         <div className="relative mx-auto w-full max-w-7xl">
           {children}
         </div>
