@@ -45,13 +45,13 @@ export function AcademicMetaStrip({
         >
           <Users className="h-4 w-4" />
         </span>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="font-mono text-[11px] uppercase tracking-wider text-slate-500">
             Presented By
           </p>
           <p
             dir="auto"
-            className="truncate text-sm font-semibold text-slate-900 sm:text-base"
+            className="whitespace-normal break-words text-sm font-semibold leading-snug text-slate-900 sm:text-base"
           >
             {presentersText}
           </p>
@@ -63,13 +63,13 @@ export function AcademicMetaStrip({
         <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-700">
           <GraduationCap className="h-4 w-4" />
         </span>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="font-mono text-[11px] uppercase tracking-wider text-slate-500">
             Instructor
           </p>
           <p
             dir="auto"
-            className="truncate text-sm font-semibold text-slate-900 sm:text-base"
+            className="whitespace-normal break-words text-sm font-semibold leading-snug text-slate-900 sm:text-base"
           >
             {meta.instructor}
           </p>
@@ -89,13 +89,13 @@ export function AcademicMetaStrip({
           >
             <Building2 className="h-4 w-4" />
           </span>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="font-mono text-[11px] uppercase tracking-wider text-slate-500">
               Affiliation
             </p>
             <p
               dir="auto"
-              className="truncate text-sm font-semibold text-slate-900 sm:text-base"
+              className="whitespace-normal break-words text-sm font-semibold leading-snug text-slate-900 sm:text-base"
             >
               {meta.department}
             </p>
