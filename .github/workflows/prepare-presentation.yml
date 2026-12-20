@@ -1,0 +1,65 @@
+name: Prepare Tire Wear Particles source
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: unpack-tire-wear-particles-main
+  cancel-in-progress: false
+
+jobs:
+  unpack-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Extract the presentation archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="tire-wear-particles-upload.zip"
+          test -f "$ARCHIVE"
+          mkdir -p "$RUNNER_TEMP/twp-unpacked"
+          unzip -q "$ARCHIVE" -d "$RUNNER_TEMP/twp-unpacked"
+          SOURCE="$RUNNER_TEMP/twp-unpacked/tire-wear-particles-presentation"
+          test -f "$SOURCE/package.json"
+          test -f "$SOURCE/src/app/page.tsx"
+          test -f "$SOURCE/src/modules/decks/tire-wear-particles/meta.ts"
+          grep -q "Behnaz Fathollahi" "$SOURCE/src/modules/decks/tire-wear-particles/meta.ts"
+          cp -a "$SOURCE/." .
+          echo "Extracted $(find src -type f | wc -l) source files."
+          echo "Presenter metadata:"
+          grep -n "presenters" src/modules/decks/tire-wear-particles/meta.ts
+
+      - name: Install dependencies and build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Commit extracted project files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No source changes to commit."
+            exit 0
+          fi
+          git commit -m "build: unpack standalone Tire Wear Particles presentation"
+          git push
