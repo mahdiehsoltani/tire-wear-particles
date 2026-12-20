@@ -26,26 +26,29 @@ jobs:
         with:
           node-version: 20
 
-      - name: Extract the presentation archive
+      - name: Extract the presentation archive when needed
         shell: bash
         run: |
           set -euo pipefail
-          ARCHIVE="tire-wear-particles-upload.zip"
-          test -f "$ARCHIVE"
-          mkdir -p "$RUNNER_TEMP/twp-unpacked"
-          unzip -q "$ARCHIVE" -d "$RUNNER_TEMP/twp-unpacked"
-          SOURCE="$RUNNER_TEMP/twp-unpacked/tire-wear-particles-presentation"
-          test -f "$SOURCE/package.json"
-          test -f "$SOURCE/src/app/page.tsx"
-          test -f "$SOURCE/src/modules/decks/tire-wear-particles/meta.ts"
-          grep -q "Behnaz Fathollahi" "$SOURCE/src/modules/decks/tire-wear-particles/meta.ts"
-          cp -a "$SOURCE/." .
-          echo "Extracted $(find src -type f | wc -l) source files."
-          echo "Presenter metadata:"
-          grep -n "presenters" src/modules/decks/tire-wear-particles/meta.ts
 
-          # Correct one malformed fragment record in the supplied source.
-          python - <<'PY'
+          # The archive is only an initial import source. Once the project has
+          # been extracted, do not copy over repository-managed edits on later pushes.
+          if [ -f "package.json" ] && [ -f "src/app/page.tsx" ]; then
+            echo "Presentation source is already present; preserving tracked project edits."
+          else
+            ARCHIVE="tire-wear-particles-upload.zip"
+            test -f "$ARCHIVE"
+            mkdir -p "$RUNNER_TEMP/twp-unpacked"
+            unzip -q "$ARCHIVE" -d "$RUNNER_TEMP/twp-unpacked"
+            SOURCE="$RUNNER_TEMP/twp-unpacked/tire-wear-particles-presentation"
+            test -f "$SOURCE/package.json"
+            test -f "$SOURCE/src/app/page.tsx"
+            test -f "$SOURCE/src/modules/decks/tire-wear-particles/meta.ts"
+            grep -q "Behnaz Fathollahi" "$SOURCE/src/modules/decks/tire-wear-particles/meta.ts"
+            cp -a "$SOURCE/." .
+
+            # Correct one malformed fragment record in the supplied source.
+            python - <<'PY'
           from pathlib import Path
           path = Path("src/modules/decks/tire-wear-particles/components/Stage02ContactDetachment.tsx")
           source = path.read_text()
@@ -59,6 +62,10 @@ jobs:
           else:
               raise SystemExit("Could not locate expected m4 fragment record.")
           PY
+          fi
+
+          echo "Source files: $(find src -type f | wc -l)"
+          grep -n "presenters" src/modules/decks/tire-wear-particles/meta.ts
 
       - name: Install dependencies and build
         run: |
